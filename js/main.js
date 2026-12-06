@@ -11,6 +11,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initMemberCardGenerator();
   initScrollReveal();
   initParticleSystem();
+  initButtonPopSounds();
 });
 
 /* 全域粒子噴發函式，讓按鈕或角色互動時能灑出彩色星光/罐頭火花 */
@@ -408,4 +409,73 @@ function initParticleSystem() {
   }
 
   renderLoop();
+}
+
+/* ==========================================================================
+   全站按鈕「槍栓上膛咔噠」機械音效（純原生 Web Audio API，白噪音濾波雙擊）
+   ========================================================================== */
+let audioCtx = null;
+
+function playPopSound() {
+  try {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return;
+
+    if (!audioCtx) {
+      audioCtx = new AudioContextClass();
+    }
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume();
+    }
+
+    const now = audioCtx.currentTime;
+
+    // 內部小工具：產生單次極短的金屬機械撞擊聲（白噪音 + 高通/帶通濾波）
+    function triggerMechanicalClick(startTime, freq, duration, volume) {
+      const bufferSize = Math.floor(audioCtx.sampleRate * duration);
+      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+      const data = buffer.getChannelData(0);
+
+      // 產生快速衰減的短促噪音脈衝
+      for (let i = 0; i < bufferSize; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+      }
+
+      const noise = audioCtx.createBufferSource();
+      noise.buffer = buffer;
+
+      // 帶通濾波器：抓出清脆的金屬高頻共振
+      const filter = audioCtx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(freq, startTime);
+      filter.Q.setValueAtTime(3.2, startTime);
+
+      const gain = audioCtx.createGain();
+      gain.gain.setValueAtTime(volume, startTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+
+      noise.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      noise.start(startTime);
+      noise.stop(startTime + duration);
+    }
+
+    // 第一聲「咔」：較高頻清脆撞擊
+    triggerMechanicalClick(now, 2400, 0.032, 0.55);
+    // 第二聲「噠」：間隔 0.048 秒後，稍低一點的厚實鎖定聲
+    triggerMechanicalClick(now + 0.048, 1650, 0.042, 0.65);
+  } catch (err) {
+    // 裝置或瀏覽器限制音效時靜默略過
+  }
+}
+
+function initButtonPopSounds() {
+  document.addEventListener("click", function (event) {
+    const clickedBtn = event.target.closest("button, .btn, .filter-btn");
+    if (clickedBtn) {
+      playPopSound();
+    }
+  });
 }
