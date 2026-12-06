@@ -242,6 +242,19 @@ function initMemberCardGenerator() {
       spawnBurstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 32);
     }
   });
+
+  const issueDateEl = document.getElementById("cardIssueDate");
+  if (issueDateEl) {
+  issueDateEl.textContent = getTodayFormattedDate();
+  }
+}
+
+function getTodayFormattedDate() {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return year + "-" + month + "-" + day;
 }
 
 /* ==========================================================================
