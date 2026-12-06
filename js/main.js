@@ -12,6 +12,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initScrollReveal();
   initParticleSystem();
   initButtonPopSounds();
+  initHappyCodeBgm();
 });
 
 /* 全域粒子噴發函式，讓按鈕或角色互動時能灑出彩色星光/罐頭火花 */
@@ -477,5 +478,196 @@ function initButtonPopSounds() {
     if (clickedBtn) {
       playPopSound();
     }
+  });
+}
+
+/* ==========================================================================
+   全站輕鬆快樂背景音樂（純原生 Web Audio API 樂譜序列，非 AI 生成、免音檔）
+   特色：明亮大調進行 + 圓潤電鋼琴/木琴音色 + 循環與跨頁進度續播
+   ========================================================================== */
+
+function initHappyCodeBgm() {
+  const STORAGE_STEP_KEY = "happy_bgm_step";
+  const STORAGE_PLAYING_KEY = "happy_bgm_playing";
+
+  let bgmCtx = null;
+  let masterFilter = null;
+  let schedulerTimer = null;
+  let isPlaying = false;
+  let stepIndex = parseInt(localStorage.getItem(STORAGE_STEP_KEY) || "0", 10);
+  if (isNaN(stepIndex) || stepIndex < 0) stepIndex = 0;
+
+  // D 大調音符頻率表（Hz）- 卡農經典高潮段落常用音高
+  const C = {
+    D3: 146.83, E3: 164.81, Fs3: 185.00, G3: 196.00, A3: 220.00, B3: 246.94,
+    D4: 293.66, E4: 329.63, Fs4: 369.99, G4: 392.00, A4: 440.00, B4: 493.88,
+    D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880.00
+  };
+
+  // 卡農高潮段落簡短循環：[高音交織旋律, 低音進行音, 拍長(秒)]
+  // 對應 D -> A -> Bm -> F#m -> G -> D -> G -> A 經典推進感，尾音重疊做到連貫不中斷
+  const canonClimaxLoop = [
+    // 1. D 大調高潮起飛
+    [C.Fs5, C.D3, 0.22], [C.A5, null, 0.22], [C.D5, C.A3, 0.22], [C.Fs5, null, 0.22],
+    // 2. A 大調明亮推升
+    [C.E5,  C.A3, 0.22], [C.A5, null, 0.22], [C.Cs5 || 554.37, C.E4, 0.22], [C.E5, null, 0.22],
+    // 3. Bm 溫暖轉折
+    [C.D5,  C.B3, 0.22], [C.Fs5, null, 0.22], [C.B4, C.Fs4, 0.22], [C.D5, null, 0.22],
+    // 4. F#m 抒情層次
+    [C.Cs5 || 554.37, C.Fs3, 0.22], [C.A4, null, 0.22], [C.Fs4, C.Cs4 || 277.18, 0.22], [C.A4, null, 0.22],
+    // 5. G 大調高潮張力
+    [C.B4,  C.G3, 0.22], [C.G5, null, 0.22], [C.D5, C.D4, 0.22], [C.G5, null, 0.22],
+    // 6. D 大調華麗回應
+    [C.A4,  C.D3, 0.22], [C.Fs5, null, 0.22], [C.D5, C.A3, 0.22], [C.Fs5, null, 0.22],
+    // 7. G 大調再次推高
+    [C.B4,  C.G3, 0.22], [C.G5, null, 0.22], [C.E5, C.B3, 0.22], [C.G5, null, 0.22],
+    // 8. A 大調收束並無縫接回第 1 拍循環
+    [C.A5,  C.A3, 0.22], [C.G5, null, 0.22], [C.Fs5, C.E4, 0.22], [C.E5, C.A3, 0.24]
+  ];
+
+  function ensureCanonEngine() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return null;
+
+    if (!bgmCtx) {
+      bgmCtx = new AudioCtx();
+      masterFilter = bgmCtx.createBiquadFilter();
+      masterFilter.type = "lowpass";
+      masterFilter.frequency.setValueAtTime(2800, bgmCtx.currentTime);
+      masterFilter.Q.setValueAtTime(1.0, bgmCtx.currentTime);
+      masterFilter.connect(bgmCtx.destination);
+    }
+
+    if (bgmCtx.state === "suspended") {
+      bgmCtx.resume();
+    }
+    return bgmCtx;
+  }
+
+  // 讓音符尾音重疊（+0.18 秒）並自然淡出，消除停頓感
+  function playCanonVoice(freq, startTime, stepDur, peakGain, waveType) {
+    if (!freq || !bgmCtx || !masterFilter) return;
+
+    const osc = bgmCtx.createOscillator();
+    const gain = bgmCtx.createGain();
+    const endTime = startTime + stepDur + 0.18;
+
+    osc.type = waveType || "triangle";
+    osc.frequency.setValueAtTime(freq, startTime);
+
+    gain.gain.setValueAtTime(0.0005, startTime);
+    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+    gain.gain.exponentialRampToValueAtTime(0.0005, endTime);
+
+    osc.connect(gain);
+    gain.connect(masterFilter);
+
+    osc.start(startTime);
+    osc.stop(endTime + 0.02);
+  }
+
+  function runCanonScheduler() {
+    if (!isPlaying) return;
+
+    const ctx = ensureCanonEngine();
+    if (!ctx) return;
+
+    const lookaheadSec = 0.3;
+    if (!runCanonScheduler.nextTime || runCanonScheduler.nextTime < ctx.currentTime) {
+      runCanonScheduler.nextTime = ctx.currentTime + 0.02;
+    }
+
+    while (runCanonScheduler.nextTime < ctx.currentTime + lookaheadSec) {
+      const idx = stepIndex % canonClimaxLoop.length;
+      const item = canonClimaxLoop[idx];
+      const trebleFreq = item[0];
+      const bassFreq = item[1];
+      const stepDur = item[2];
+
+      // 高音交織主旋律
+      playCanonVoice(trebleFreq, runCanonScheduler.nextTime, stepDur, 0.08, "triangle");
+      // 低音進行支撐高潮氣勢
+      if (bassFreq) {
+        playCanonVoice(bassFreq, runCanonScheduler.nextTime, stepDur * 1.8, 0.05, "sine");
+      }
+
+      localStorage.setItem(STORAGE_STEP_KEY, String(idx));
+      runCanonScheduler.nextTime += stepDur;
+      stepIndex = (stepIndex + 1) % canonClimaxLoop.length;
+    }
+  }
+
+  // 保留原本「快樂小曲」按鈕名稱與樣式
+  const toggleBtn = document.createElement("button");
+  toggleBtn.type = "button";
+  toggleBtn.id = "happyBgmToggle";
+  toggleBtn.style.position = "fixed";
+  toggleBtn.style.right = "18px";
+  toggleBtn.style.bottom = "18px";
+  toggleBtn.style.zIndex = "999";
+  toggleBtn.style.padding = "9px 14px";
+  toggleBtn.style.borderRadius = "999px";
+  toggleBtn.style.border = "2.5px solid #1d1d1f";
+  toggleBtn.style.backgroundColor = "#ffcb05";
+  toggleBtn.style.color = "#1d1d1f";
+  toggleBtn.style.fontWeight = "800";
+  toggleBtn.style.fontSize = "0.88rem";
+  toggleBtn.style.boxShadow = "3px 3px 0px #1d1d1f";
+  toggleBtn.style.cursor = "pointer";
+  document.body.appendChild(toggleBtn);
+
+  function refreshLabel() {
+    toggleBtn.textContent = isPlaying ? "🎶 快樂小曲：播放中" : "🔇 快樂小曲：點我播放";
+  }
+
+  function startMusic() {
+    if (isPlaying) return;
+    const ctx = ensureCanonEngine();
+    if (!ctx) return;
+
+    isPlaying = true;
+    localStorage.setItem(STORAGE_PLAYING_KEY, "true");
+    runCanonScheduler.nextTime = ctx.currentTime + 0.02;
+    refreshLabel();
+    runCanonScheduler();
+
+    if (schedulerTimer) clearInterval(schedulerTimer);
+    schedulerTimer = setInterval(runCanonScheduler, 75);
+  }
+
+  function stopMusic() {
+    isPlaying = false;
+    localStorage.setItem(STORAGE_PLAYING_KEY, "false");
+    if (schedulerTimer) {
+      clearInterval(schedulerTimer);
+      schedulerTimer = null;
+    }
+    refreshLabel();
+  }
+
+  toggleBtn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    if (isPlaying) {
+      stopMusic();
+    } else {
+      startMusic();
+    }
+  });
+
+  const savedPlaying = localStorage.getItem(STORAGE_PLAYING_KEY);
+  refreshLabel();
+
+  if (savedPlaying !== "false") {
+    document.addEventListener("click", function unlockMusicOnce() {
+      if (!isPlaying && localStorage.getItem(STORAGE_PLAYING_KEY) !== "false") {
+        startMusic();
+      }
+      document.removeEventListener("click", unlockMusicOnce);
+    });
+  }
+
+  window.addEventListener("beforeunload", function () {
+    localStorage.setItem(STORAGE_STEP_KEY, String(stepIndex % canonClimaxLoop.length));
+    if (schedulerTimer) clearInterval(schedulerTimer);
   });
 }
