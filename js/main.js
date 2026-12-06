@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", function () {
   initParticleSystem();
   initButtonPopSounds();
   initHappyCodeBgm();
+  initDownloadCardAsPng();
 });
 
 /* 全域粒子噴發函式，讓按鈕或角色互動時能灑出彩色星光/罐頭火花 */
@@ -239,6 +240,177 @@ function initMemberCardGenerator() {
     if (cardBoxEl) {
       const rect = cardBoxEl.getBoundingClientRect();
       spawnBurstParticles(rect.left + rect.width / 2, rect.top + rect.height / 2, 32);
+    }
+  });
+}
+
+/* ==========================================================================
+   將「貓咪軍團新手入坑證」繪製到原生 Canvas 並下載為 PNG 圖片（免外部套件）
+   ========================================================================== */
+function initDownloadCardAsPng() {
+  const downloadBtn = document.getElementById("downloadCardPngBtn");
+  if (!downloadBtn) return;
+
+  function drawWrappedText(ctx, text, x, y, maxWidth, lineHeight) {
+    const chars = Array.from(text || "");
+    let line = "";
+    let currentY = y;
+
+    for (let i = 0; i < chars.length; i++) {
+      const testLine = line + chars[i];
+      if (ctx.measureText(testLine).width > maxWidth && line !== "") {
+        ctx.fillText(line, x, currentY);
+        line = chars[i];
+        currentY += lineHeight;
+      } else {
+        line = testLine;
+      }
+    }
+    if (line) {
+      ctx.fillText(line, x, currentY);
+    }
+    return currentY;
+  }
+
+  downloadBtn.addEventListener("click", function (e) {
+    const nickname = (document.getElementById("cardDisplayName")?.textContent || "見習貓咪指揮官").trim();
+    const title = (document.getElementById("cardDisplayTitle")?.textContent || "🚇 捷運單手神操作指揮官").trim();
+    const partner = (document.getElementById("cardDisplayPartner")?.textContent || "🐱 基本貓（純白呆萌派）").trim();
+    const motto = (document.getElementById("cardDisplayMotto")?.textContent || "「今天也要用貓咪軍團佔領世界！」").trim();
+    const serial = (document.getElementById("cardSerialNumber")?.textContent || "BC-202601").trim();
+    const issueDate = (document.getElementById("cardIssueDate")?.textContent || "2026-12-06").trim();
+    const avatarImg = document.querySelector("#generatedMemberCard .id-card-avatar");
+
+    const canvas = document.createElement("canvas");
+    canvas.width = 900;
+    canvas.height = 540;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // 1. 證件暖黃漸層底色與粗黑漫畫外框
+    const grad = ctx.createLinearGradient(0, 0, 900, 540);
+    grad.addColorStop(0, "#fffdf5");
+    grad.addColorStop(0.55, "#fff0b3");
+    grad.addColorStop(1, "#ffd66b");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 900, 540);
+
+    ctx.strokeStyle = "#1d1d1f";
+    ctx.lineWidth = 10;
+    ctx.strokeRect(18, 18, 864, 504);
+
+    // 2. 頂部標題列與編號徽章
+    ctx.fillStyle = "#e63946";
+    ctx.font = "bold 18px sans-serif";
+    ctx.fillText("THE BATTLE CATS FAN CLUB", 54, 68);
+
+    ctx.fillStyle = "#1d1d1f";
+    ctx.font = "bold 36px sans-serif";
+    ctx.fillText("貓咪軍團新手入坑證", 54, 112);
+
+    ctx.fillStyle = "#1d1d1f";
+    ctx.fillRect(670, 52, 172, 46);
+    ctx.fillStyle = "#ffcb05";
+    ctx.font = "bold 22px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(serial, 756, 83);
+    ctx.textAlign = "left";
+
+    // 分隔線
+    ctx.strokeStyle = "#1d1d1f";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(50, 136);
+    ctx.lineTo(850, 136);
+    ctx.stroke();
+
+    // 3. 左側頭像框：優先畫出網頁上目前的頭像圖片
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(54, 168, 180, 180);
+
+    if (avatarImg && avatarImg.complete && avatarImg.naturalWidth > 0) {
+      try {
+        ctx.drawImage(avatarImg, 58, 172, 172, 172);
+      } catch (drawErr) {
+        ctx.fillStyle = "#1d1d1f";
+        ctx.font = "bold 68px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("🐱", 144, 275);
+        ctx.textAlign = "left";
+      }
+    } else {
+      ctx.fillStyle = "#1d1d1f";
+      ctx.font = "bold 68px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("🐱", 144, 275);
+      ctx.font = "bold 20px sans-serif";
+      ctx.fillText("ROOKIE CAT", 144, 322);
+      ctx.textAlign = "left";
+    }
+
+    ctx.strokeStyle = "#1d1d1f";
+    ctx.lineWidth = 5;
+    ctx.strokeRect(54, 168, 180, 180);
+
+    // 4. 右側玩家資料
+    ctx.fillStyle = "#1d1d1f";
+    ctx.font = "bold 24px sans-serif";
+    ctx.fillText("指揮官暱稱：", 270, 198);
+    ctx.fillStyle = "#e63946";
+    ctx.font = "bold 30px sans-serif";
+    ctx.fillText(nickname, 415, 200);
+
+    ctx.fillStyle = "#1d1d1f";
+    ctx.font = "bold 23px sans-serif";
+    ctx.fillText("專屬稱號：" + title, 270, 248);
+    ctx.fillText("看板夥伴：" + partner, 270, 292);
+
+    ctx.fillStyle = "#4a4a4f";
+    ctx.font = "bold 21px sans-serif";
+    drawWrappedText(ctx, "出征宣言：" + motto, 270, 336, 570, 30);
+
+    // 5. 底部日期、認證印章與署名
+    ctx.strokeStyle = "#1d1d1f";
+    ctx.setLineDash([8, 8]);
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(50, 422);
+    ctx.lineTo(850, 422);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#1d1d1f";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("核發日期：" + issueDate + "   |   Created by Charlie Lau", 54, 468);
+
+    // 右下角紅色認證章
+    ctx.save();
+    ctx.translate(745, 466);
+    ctx.rotate(-0.07);
+    ctx.strokeStyle = "#e63946";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(-95, -26, 190, 44);
+    ctx.fillStyle = "#e63946";
+    ctx.font = "bold 21px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("貓咪軍團 認證合格", 0, 4);
+    ctx.restore();
+
+    // 6. 觸發瀏覽器下載 PNG 檔案
+    try {
+      const dataUrl = canvas.toDataURL("image/png");
+      const link = document.createElement("a");
+      link.href = dataUrl;
+      link.download = "battle-cats-rookie-card.png";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (exportErr) {
+      alert("若在直接開啟本機檔案（file://）時被瀏覽器限制匯出圖片，請改用本機伺服器或放上網址後再下載。");
+    }
+
+    if (typeof spawnBurstParticles === "function" && e.clientX) {
+      spawnBurstParticles(e.clientX, e.clientY, 24);
     }
   });
 }
