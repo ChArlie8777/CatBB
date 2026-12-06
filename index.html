@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>貓咪大戰爭｜新手推坑與同好俱樂部</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- ================= 頂部導航列 ================= -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand-logo">
+        <img src="images/logo_cat_badge.png" alt="貓咪大戰爭同好俱樂部徽章">
+        <span>貓咪軍團推坑部 <span class="brand-badge">新手歡迎</span></span>
+      </a>
+
+      <!-- 手機版漢堡選單切換按鈕 -->
+      <button type="button" id="menuToggleBtn" class="menu-toggle" aria-expanded="false">☰ 選單</button>
+
+      <nav>
+        <ul id="primaryNavLinks" class="nav-links">
+          <li><a href="index.html" class="active">首頁大廳</a></li>
+          <li><a href="characters.html">角色互動館</a></li>
+          <li><a href="moments.html">爆笑體驗與QA</a></li>
+          <li><a href="join.html">領取入坑證</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <!-- ================= 主要內容區 ================= -->
+  <main class="main-content">
+    <div class="container">
+
+      <!-- 區塊 1：主視覺 Hero（生活化推坑開場） -->
+      <section class="section-block">
+        <div class="hero-box">
+          <div>
+            <span class="section-tag">🐾 零門檻・超解壓・單手就能玩</span>
+            <h1 class="hero-title">
+              通勤滑手機不知道玩什麼？<br>
+              派出<span class="hero-highlight">畫風超荒謬的貓咪</span>佔領世界吧！
+            </h1>
+            <p class="hero-desc">
+              《貓咪大戰爭》沒有逼你每天上班打卡的公會任務，也不用花大錢跟課長拚排名。只要一根大拇指點一點，看著圓滾滾的白貓進化成「長腿高跟鞋貓」把外星河馬踹飛，下班後的疲勞瞬間歸零！
+            </p>
+            <div class="hero-actions">
+              <a href="characters.html" class="btn">🐱 先去戳戳奇葩貓咪</a>
+              <a href="join.html" class="btn btn-red">🪪 領取專屬新手入坑證</a>
+            </div>
+          </div>
+
+          <div class="hero-image-frame">
+            <img src="images/hero_cats_banner.jpg" alt="貓咪大戰爭軍團出擊畫面">
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊 2：JS 互動小工具 - 免費領取今日貓罐頭 -->
+      <section class="section-block">
+        <div class="quick-interact-bar">
+          <div>
+            <h2 style="font-size: 1.35rem; font-weight: 900;">🥫 新手見面禮：免費領取虛擬貓罐頭！</h2>
+            <p id="catTipBubble" style="margin-top: 4px; font-weight: 700;">
+              點擊右側按鈕領罐頭，聽聽貓咪軍團想對你說什麼悄悄話！
+            </p>
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; flex-wrap: wrap;">
+            <span style="background: #ffffff; border: 2px solid #1d1d1f; padding: 8px 16px; border-radius: 10px; font-weight: 900;">
+              目前擁有：<span id="canCountDisplay" style="color: #e63946; font-size: 1.2rem;">30</span> 罐
+            </span>
+            <button type="button" id="claimCanBtn" class="btn btn-white">+30 領取貓罐頭</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 區塊 3：三大真實生活場景對比（為什麼大家一玩就停不下來？） -->
+      <section class="section-block">
+        <div class="section-header">
+          <span class="section-tag">💡 為什麼推薦給忙碌的你？</span>
+          <h2 class="section-title">三個日常瞬間，讓你秒懂這遊戲有多療癒</h2>
+          <p class="section-subtitle">
+            不談複雜的數值公式，只看它怎麼完美融入你每天的碎片時間。
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <!-- 生活場景卡片 1 -->
+          <article class="comic-card">
+            <div style="border: 2px solid #1d1d1f; border-radius: 10px; overflow: hidden; margin-bottom: 16px;">
+              <img src="images/scene_commute_cat.jpg" alt="單手搭捷運輕鬆遊玩場景">
+            </div>
+            <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 8px;">1. 捷運單手抓拉環也能玩</h3>
+            <p style="color: #4a4a4f;">
+              螢幕橫放、單手點擊下方頭像就能派出貓咪，完全不需要雙手搓玻璃。到站要下車？右上角隨時一鍵暫停，放進口袋晚上回家繼續打！
+            </p>
+          </article>
+
+          <!-- 生活場景卡片 2 -->
+          <article class="comic-card">
+            <div style="border: 2px solid #1d1d1f; border-radius: 10px; overflow: hidden; margin-bottom: 16px;">
+              <img src="images/scene_weird_evolution.jpg" alt="貓咪進化後長出長腿的荒謬畫風">
+            </div>
+            <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 8px;">2. 越進化越崩壞的魔性畫風</h3>
+            <p style="color: #4a4a4f;">
+              別的手遊角色進化是變帥氣穿金甲，這裡的貓咪升到 10 級卻會突然長出兩條健美長腿、變成飛碟，甚至戴上大叔面具，每次進化都讓人噴飯！
+            </p>
+          </article>
+
+          <!-- 生活場景卡片 3 -->
+          <article class="comic-card">
+            <div style="border: 2px solid #1d1d1f; border-radius: 10px; overflow: hidden; margin-bottom: 16px;">
+              <img src="images/scene_no_stress.jpg" alt="無社交壓力每日領取免費貓罐頭">
+            </div>
+            <h3 style="font-size: 1.25rem; font-weight: 900; margin-bottom: 8px;">3. 零社交壓力，真正佛系養老</h3>
+            <p style="color: #4a4a4f;">
+              沒有公會戰逼你準時上線、沒有聊天室吵架，也沒有好友戰力攀比。想玩就開一局，忙起來三天沒開遊戲，貓咪們也只會乖乖在基地等你回來。
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- 區塊 4：其他手遊 vs 貓咪大戰爭 趣味比一比 -->
+      <section class="section-block">
+        <div class="comic-card" style="background-color: #fffdf0;">
+          <div class="section-header" style="margin-bottom: 24px;">
+            <span class="section-tag">⚖️ 殘酷又真實的對比</span>
+            <h2 class="section-title">一般重度手遊 VS 貓咪大戰爭</h2>
+          </div>
+
+          <div class="grid-2">
+            <div style="background: #f1f3f5; border: 2px solid #1d1d1f; border-radius: 12px; padding: 20px;">
+              <h3 style="font-weight: 900; margin-bottom: 12px; color: #495057;">😫 一般常見手遊</h3>
+              <ul style="padding-left: 20px; line-height: 1.9; color: #495057;">
+                <li>每天解不完的紅點任務，玩遊戲像在加班</li>
+                <li>沒抽到當期最新人權角，連主線都推不動</li>
+                <li>教學引導落落長，點了半小時還不能自由操作</li>
+                <li>網路一斷線整場白打，讓人血壓飆升</li>
+              </ul>
+            </div>
+
+            <div style="background: #fff3bf; border: 2px solid #1d1d1f; border-radius: 12px; padding: 20px;">
+              <h3 style="font-weight: 900; margin-bottom: 12px; color: #1d1d1f;">😹 貓咪大戰爭</h3>
+              <ul style="padding-left: 20px; line-height: 1.9; font-weight: 700;">
+                <li>沒有每日打卡壓力，想開就開、想關就關</li>
+                <li>初期送的基本白貓一路練上去就是最強主力</li>
+                <li>打開遊戲 10 秒鐘直接開打，規則看一眼就會</li>
+                <li>單機離線也能推進關卡，搭高鐵過山洞照樣玩</li>
+              </ul>
+            </div>
+          </div>
+
+          <div style="text-align: center; margin-top: 28px;">
+            <a href="characters.html" class="btn btn-blue">👉 下一站：進入角色互動館體驗「進化變身」</a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ================= 全站統一頁尾 ================= -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-nav">
+        <a href="index.html">首頁大廳</a>
+        <a href="characters.html">角色互動館</a>
+        <a href="moments.html">爆笑體驗與QA</a>
+        <a href="join.html">領取入坑證</a>
+      </div>
+      <p class="footer-credit">Created by Charlie Lau</p>
+      <p class="footer-disclaimer">
+        本網站為玩家自製之《貓咪大戰爭（The Battle Cats）》非官方新手推坑與同好交流展示網站，遊戲相關角色與設定版權皆屬 PONOS Corp. 所有。
+      </p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+</body>
+</html>
